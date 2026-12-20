@@ -1,0 +1,136 @@
+-- TGK QWEX | AMVGG WHITE EDITION
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+if not player then return end
+
+local old = game:GetService("CoreGui"):FindFirstChild("TGK_QWEX")
+if old then old:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "TGK_QWEX"
+gui.ResetOnSpawn = false
+
+local ok = pcall(function()
+    gui.Parent = game:GetService("CoreGui")
+end)
+
+if not ok then
+    gui.Parent = player:WaitForChild("PlayerGui")
+end
+
+local white = Color3.fromRGB(255,255,255)
+local blue = Color3.fromRGB(55,125,230)
+local grey = Color3.fromRGB(240,243,248)
+local black = Color3.fromRGB(30,35,45)
+
+local main = Instance.new("Frame")
+main.Parent = gui
+main.Size = UDim2.fromOffset(340,230)
+main.Position = UDim2.new(0.5,-170,0.5,-115)
+main.BackgroundColor3 = white
+main.Active = true
+
+Instance.new("UICorner",main).CornerRadius = UDim.new(0,12)
+
+local stroke = Instance.new("UIStroke",main)
+stroke.Color = blue
+stroke.Thickness = 2
+
+local title = Instance.new("TextButton")
+title.Parent = main
+title.Size = UDim2.new(1,0,0,40)
+title.BackgroundColor3 = blue
+title.Text = "TGK QWEX | AMVGG"
+title.TextColor3 = white
+title.Font = Enum.Font.GothamBold
+title.TextSize = 17
+title.Active = true
+
+local status = Instance.new("TextLabel")
+status.Parent = main
+status.Position = UDim2.fromOffset(10,55)
+status.Size = UDim2.new(1,-20,0,30)
+status.BackgroundColor3 = grey
+status.TextColor3 = black
+status.Text = "TGK QWEX READY"
+status.Font = Enum.Font.GothamBold
+status.TextSize = 14
+
+local output = Instance.new("TextLabel")
+output.Parent = main
+output.Position = UDim2.fromOffset(10,95)
+output.Size = UDim2.new(1,-20,0,75)
+output.BackgroundColor3 = grey
+output.TextColor3 = black
+output.Text = "AMVGG MARKET\nWaiting for check..."
+output.TextWrapped = true
+output.Font = Enum.Font.Gotham
+output.TextSize = 13
+
+local button = Instance.new("TextButton")
+button.Parent = main
+button.Position = UDim2.new(0,10,1,-48)
+button.Size = UDim2.new(1,-20,0,35)
+button.BackgroundColor3 = blue
+button.TextColor3 = white
+button.Text = "CHECK AMVGG"
+button.Font = Enum.Font.GothamBold
+button.TextSize = 14
+
+Instance.new("UICorner",button).CornerRadius = UDim.new(0,8)
+
+local function check()
+    status.Text = "CHECKING..."
+
+    local success, result = pcall(function()
+        return game:HttpGet("https://amvgg.com/trending")
+    end)
+
+    if success and type(result) == "string" then
+        status.Text = "WEBSITE CONNECTED"
+        output.Text = "AMVGG page downloaded.\nExact values require a supported data source."
+    else
+        status.Text = "CONNECTION ERROR"
+        output.Text = "Could not load AMVGG."
+    end
+end
+
+button.MouseButton1Click:Connect(check)
+
+-- DRAG WINDOW
+
+local dragging = false
+local dragStart
+local startPosition
+
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPosition = main.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+
+        main.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+print("TGK QWEX LOADED")
